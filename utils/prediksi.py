@@ -12,20 +12,28 @@ from utils.gradcam import hitung_heatmap, buat_overlay
 
 
 # unduh model dari GitHub Release kalau belum ada di folder model/ (cukup sekali)
+# kalau gagal, error tidak ikut di-cache, jadi buka halaman berikutnya akan mencoba lagi
 @st.cache_resource(show_spinner="Mengunduh model (sekitar 110 MB), tunggu sebentar...")
-def unduh_model():
-    if FILE_MODEL.exists():
-        return True
-    if not URL_MODEL:
-        return False
+def _unduh_model():
     sementara = FILE_MODEL.with_suffix(".unduh")
     try:
         FILE_MODEL.parent.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(URL_MODEL, sementara)
         sementara.replace(FILE_MODEL)
-        return True
-    except Exception:
+    finally:
         sementara.unlink(missing_ok=True)
+    return True
+
+
+def unduh_model():
+    if FILE_MODEL.exists():
+        return True
+    if not URL_MODEL:
+        return False
+    try:
+        return _unduh_model()
+    except Exception as e:
+        print(f"Gagal mengunduh model dari {URL_MODEL}: {e}")
         return False
 
 
