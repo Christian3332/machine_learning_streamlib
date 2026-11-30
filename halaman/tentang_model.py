@@ -5,7 +5,7 @@ import streamlit as st
 
 from utils.config import (
     FILE_KELAS, FILE_METRIK, FILE_SPLIT, FILE_PERBANDINGAN,
-    GRAFIK_TRAINING, CONFUSION_MATRIX, NAMA_MODEL, TINGGI, LEBAR, AMBANG_DIKENALI,
+    GRAFIK_TRAINING, CONFUSION_MATRIX, NAMA_MODEL, TINGGI, LEBAR,
 )
 from utils.prediksi import model_tersedia
 from utils.tampilan import label, persen, angka
@@ -43,7 +43,7 @@ label("Fungsi model di aplikasi ini")
 st.write(
     "Model mengenali **gaya** tulisan tangan, seperti bentuk huruf, kemiringan, tebal goresan, dan jarak antarhuruf, "
     "lalu menebak tulisan itu milik penulis (NIM) yang mana. Model tidak membaca isi tulisannya. "
-    f"Kalau confidence tertinggi di bawah {persen(AMBANG_DIKENALI, 0)}, hasilnya ditampilkan sebagai **Tidak Dikenali**."
+    "Hasilnya selalu NIM dengan confidence tertinggi."
 )
 
 # info dataset dari ringkasan_split.json
@@ -68,9 +68,7 @@ for kolom, nama, kunci in [(m1, "Accuracy", "accuracy"), (m2, "Precision", "prec
     kolom.metric(nama, persen(metrik[kunci], 2) if metrik else "Belum tersedia")
 if metrik:
     st.caption(f"Dihitung dari {metrik['jumlah_test']} citra test yang tidak dipakai saat training "
-               f"(precision, recall, F1 rata-rata macro). Dengan ambang {persen(metrik['ambang'], 0)}, "
-               f"{persen(metrik['persen_dikenali'])} citra test berstatus Dikenali dan akurasinya "
-               f"{persen(metrik['akurasi_saat_dikenali'])}.")
+               f"(precision, recall, F1 rata-rata macro).")
 
 # tabel hasil perbandingan 3 model dari notebook penelitian
 label(f"Kenapa memilih {NAMA_MODEL}?")

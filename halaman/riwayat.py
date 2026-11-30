@@ -16,7 +16,7 @@ def konfirmasi_hapus(item=None):
     if item is None:
         st.write("Semua riwayat beserta gambarnya akan dihapus. Lanjutkan?")
     else:
-        nama = item["penulis"] or "Tidak Dikenali"
+        nama = item["penulis"] or item["top"][0]["penulis"]
         st.write(f"Riwayat **{nama}** ({format_tanggal(item['waktu'])}) akan dihapus. Lanjutkan?")
 
     batal, ya = st.columns(2)
@@ -45,15 +45,14 @@ st.caption(f"{len(daftar)} hasil identifikasi tersimpan, yang terbaru di paling 
 
 # satu kartu untuk satu hasil: thumbnail, penulis, confidence, tanggal, tombol detail & hapus
 for item in daftar:
-    dikenali = item["status"] == "dikenali"
-    nama = item["penulis"] if dikenali else "Tidak Dikenali"
+    nama = item["penulis"] or item["top"][0]["penulis"]
     with st.container(border=True, key=f"kartu_riwayat_{item['id']}"):
         gambar, teks, aksi = st.columns([1.5, 2.6, 1.2], vertical_alignment="center")
         gambar.image(path_gambar(item["crop"]), width="stretch")
         teks.markdown(f"""
         <p style="font-size:1.15rem; font-weight:600; margin:0">{nama}</p>
         <p class="teks-redup" style="margin:2px 0">Confidence {persen(item['confidence'])} · {format_tanggal(item['waktu'])}</p>
-        {badge_status(dikenali)}
+        {badge_status(True)}
         """, unsafe_allow_html=True)
         with aksi:
             if st.button("Detail", key=f"detail_{item['id']}", icon=":material/visibility:", width="stretch"):

@@ -1,17 +1,36 @@
 import json
 import time
+import urllib.request
 
 import numpy as np
 import streamlit as st
 import keras
 
-from utils.config import FILE_MODEL, FILE_KELAS, NAMA_MODEL, TINGGI, LEBAR, AMBANG_DIKENALI
+from utils.config import FILE_MODEL, FILE_KELAS, URL_MODEL, NAMA_MODEL, TINGGI, LEBAR
 from utils.preprocess import proses_gambar, ke_batch
 from utils.gradcam import hitung_heatmap, buat_overlay
 
 
+# unduh model dari GitHub Release kalau belum ada di folder model/ (cukup sekali)
+@st.cache_resource(show_spinner="Mengunduh model (sekitar 110 MB), tunggu sebentar...")
+def unduh_model():
+    if FILE_MODEL.exists():
+        return True
+    if not URL_MODEL:
+        return False
+    sementara = FILE_MODEL.with_suffix(".unduh")
+    try:
+        FILE_MODEL.parent.mkdir(parents=True, exist_ok=True)
+        urllib.request.urlretrieve(URL_MODEL, sementara)
+        sementara.replace(FILE_MODEL)
+        return True
+    except Exception:
+        sementara.unlink(missing_ok=True)
+        return False
+
+
 def model_tersedia():
-    return FILE_MODEL.exists() and FILE_KELAS.exists()
+    return FILE_KELAS.exists() and (FILE_MODEL.exists() or unduh_model())
 
 
 # model cukup dimuat sekali, setelah itu disimpan di cache Streamlit
@@ -36,21 +55,19 @@ def identifikasi(img):
     prob = model.predict(x, verbose=0)[0]
     waktu = time.perf_counter() - mulai
 
-    # ambil 3 teratas, cek lolos ambang atau tidak
+    # ambil 3 teratas, penulis = NIM dengan confidence tertinggi
     urutan = np.argsort(prob)[::-1][:3]
     top = [{"penulis": kelas[i], "confidence": float(prob[i])} for i in urutan]
-    dikenali = top[0]["confidence"] >= AMBANG_DIKENALI
 
     # Grad-CAM untuk kelas dengan confidence tertinggi
     cam = hitung_heatmap(model, x, int(urutan[0]))
     overlay = buat_overlay(cam, crop, posisi)
 
     hasil = {
-        "status": "dikenali" if dikenali else "tidak_dikenali",
-        "penulis": top[0]["penulis"] if dikenali else None,
+        "status": "dikenali",
+        "penulis": top[0]["penulis"],
         "confidence": top[0]["confidence"],
         "top": top,
-        "ambang": AMBANG_DIKENALI,
         "waktu_prediksi": waktu,
         "model": NAMA_MODEL,
     }

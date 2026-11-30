@@ -10,6 +10,10 @@ FILE_RIWAYAT = FOLDER_RIWAYAT / "riwayat.json"
 # file hasil training dari Colab, taruh semuanya di folder model/
 FILE_MODEL = FOLDER_MODEL / "penulis_convnexttiny.keras"
 FILE_KELAS = FOLDER_MODEL / "kelas.json"
+
+# file .keras terlalu besar untuk GitHub (> 100 MB), jadi disimpan di GitHub Release.
+# Kalau FILE_MODEL belum ada (misalnya di Streamlit Cloud), model diunduh dari link ini.
+URL_MODEL = "https://github.com/Christian3332/machine_learning_streamlib/releases/download/v1.0/penulis_convnexttiny.keras"
 FILE_METRIK = FOLDER_MODEL / "metrics.json"
 FILE_SPLIT = FOLDER_MODEL / "ringkasan_split.json"
 FILE_PERBANDINGAN = FOLDER_MODEL / "tabel_perbandingan.csv"
@@ -20,9 +24,6 @@ CONFUSION_MATRIX = FOLDER_MODEL / "confusion_matrix.png"
 NAMA_MODEL = "ConvNeXtTiny"
 TINGGI = 224
 LEBAR = 672
-
-# confidence di bawah ambang ini dianggap "Tidak Dikenali"
-AMBANG_DIKENALI = 0.5
 
 FORMAT_DIIZINKAN = {"JPEG", "PNG", "MPO"}
 EKSTENSI_GAMBAR = ["jpg", "jpeg", "png"]

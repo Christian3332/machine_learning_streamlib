@@ -101,24 +101,15 @@ def html_tiga_teratas(top):
 
 # tampilan hasil dipakai di halaman identifikasi dan di detail riwayat
 def tampilkan_hasil(item):
-    dikenali = item["status"] == "dikenali"
-    pertama = item["top"][0]
+    penulis = item.get("penulis") or item["top"][0]["penulis"]
 
-    # ringkasan: siapa penulisnya atau tidak dikenali
+    # ringkasan: NIM dengan confidence tertinggi
     with st.container(border=True, key=f"kartu_ringkas_{item['id']}"):
-        if dikenali:
-            st.markdown(f"""
-            <p class="teks-redup">Penulis teridentifikasi</p>
-            <div class="baris-judul"><span class="penulis-besar">{item['penulis']}</span>{badge_status(True)}</div>
-            <p class="teks-redup">Confidence {persen(item['confidence'])}</p>
-            """, unsafe_allow_html=True)
-        else:
-            st.markdown(f"""
-            <p class="teks-redup">Penulis teridentifikasi</p>
-            <div class="baris-judul"><span class="penulis-besar" style="color:{ORANYE}">Tidak Dikenali</span>{badge_status(False)}</div>
-            <p class="teks-redup">Confidence tertinggi {persen(pertama['confidence'])} ({pertama['penulis']}) masih di bawah
-            ambang {persen(item['ambang'], 0)}, jadi hasilnya tidak dipaksakan sebagai identitas yang pasti.</p>
-            """, unsafe_allow_html=True)
+        st.markdown(f"""
+        <p class="teks-redup">Penulis teridentifikasi</p>
+        <div class="baris-judul"><span class="penulis-besar">{penulis}</span>{badge_status(True)}</div>
+        <p class="teks-redup">Confidence {persen(item['confidence'])}</p>
+        """, unsafe_allow_html=True)
 
     # gambar setelah preprocessing (area tulisan saja)
     label("Hasil crop")
